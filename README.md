@@ -4,6 +4,8 @@
 Built for the HackCulture x Adaption *Adaptive Intelligence Challenge*. This is a research artifact; we make no claim that
 it is the first model of its kind.
 
+Built by Arya Patil with assistance from Claude (code and drafting); all experiments were run and verified by the author.
+
 | Artifact | Link |
 |---|---|
 | Dataset (Hugging Face) | https://huggingface.co/datasets/aryapatil6991/tickrtl-latency-contracts |
@@ -18,6 +20,8 @@ pulse, initiation interval 1, synchronous active-low reset that drops in-flight 
 mostly check function, not latency. TickRTL generates problems whose testbenches check **both**, then trains on them.
 The convention is in [`docs/LATENCY_CONTRACT.md`](docs/LATENCY_CONTRACT.md).
 
+The dataset has **1,062 verified problems** (1,009 train, 53 held-out) across 8 design families.
+
 ## What is in this repo
 | Path | Purpose |
 |---|---|
@@ -25,6 +29,7 @@ The convention is in [`docs/LATENCY_CONTRACT.md`](docs/LATENCY_CONTRACT.md).
 | `bench/` | TickRTL-ITCH: 8 test-only tasks (golden RTL, testbench with separate `FUNC` and `LATENCY` verdicts). Layouts are ITCH-*inspired*, **not** protocol compliant |
 | `tools/` | Prompt building, Kaggle generation script, scoring (iverilog + yosys), comparison tables with Wilson 95% CIs, adapter key fix |
 | `docs/` | Latency-contract convention |
+| `assets/` | Adaption Visualize charts and the original-vs-rewritten comparison |
 
 ## Pipeline
 1. `gen/build_dataset.py` creates problems. Every problem's golden solution must pass its testbench and **every mutant must fail it**.
@@ -66,6 +71,8 @@ python3 gen/smoke.py                       # quick generator check
 python3 gen/build_dataset.py --n 1100 --out data
 # then follow tools/README.md for the evaluation flow
 ```
+Pass `--decon <dir>` to `build_dataset.py` with the benchmark folders to repeat the overlap check against FinHardBench
+and TickRTL-ITCH. `tools/compare_adaptive.py` needs `pip install matplotlib`.
 Requires `iverilog` and `yosys`. Adaption steps need your own API key, entered at runtime; **no keys are stored here**.
 
 ## License
