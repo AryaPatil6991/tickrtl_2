@@ -1,0 +1,51 @@
+[33mcommit 92175a0929e53c8e5300517cf5a027cb7de3b149[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+AuthorDate: Mon Dec 14 09:28:44 2026 +0000
+Commit:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+CommitDate: Mon Dec 14 09:58:03 2026 +0000
+
+    README: add merged full-weight model links and re-check result
+
+[33mcommit f655995af550265665350445e2f3e21de99eaf32[m
+Author:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+AuthorDate: Sun Dec 13 18:58:01 2026 +0000
+Commit:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+CommitDate: Sun Dec 13 18:58:01 2026 +0000
+
+    README: dataset insights section
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BEJ5fWottwooK2MzLK4qNo
+
+[33mcommit 93527b726b8efe9baa514952c38533d309e555b5[m
+Author:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+AuthorDate: Sun Dec 13 18:57:15 2026 +0000
+Commit:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+CommitDate: Sun Dec 13 18:57:15 2026 +0000
+
+    Add Adaption Visualize charts and original-vs-rewritten comparison
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BEJ5fWottwooK2MzLK4qNo
+
+[33mcommit 53eb7f0c90a90f99e38a7788142c970cf9ffe0e0[m
+Author:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+AuthorDate: Sun Dec 13 18:33:06 2026 +0000
+Commit:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+CommitDate: Sun Dec 13 18:33:06 2026 +0000
+
+    README: add Kaggle links
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BEJ5fWottwooK2MzLK4qNo
+
+[33mcommit 4bb09730a3d556eb26c909da1f632bf9b19757fa[m
+Author:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+AuthorDate: Sun Dec 13 18:25:39 2026 +0000
+Commit:     Arya Patil <AryaPatil6991@users.noreply.github.com>
+CommitDate: Sun Dec 13 18:25:39 2026 +0000
+
+    Initial release: TickRTL generators, tools, ITCH bench and docs
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BEJ5fWottwooK2MzLK4qNo

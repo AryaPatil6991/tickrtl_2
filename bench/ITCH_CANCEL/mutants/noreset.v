@@ -1,0 +1,117 @@
+module itch_cancel_dec (
+    input clk,
+    input rst_n,
+    input in_valid,
+    input in_sop,
+    input [7:0] in_data,
+    output msg_valid,
+    output [15:0] stock_locate,
+    output [15:0] tracking_num,
+    output [47:0] timestamp,
+    output [63:0] order_ref,
+    output [31:0] cancel_shares
+);
+  reg [5:0] idx;
+  reg active;
+  reg [7:0] b0_r;
+  reg [7:0] b1_r;
+  reg [7:0] b2_r;
+  reg [7:0] b3_r;
+  reg [7:0] b4_r;
+  reg [7:0] b5_r;
+  reg [7:0] b6_r;
+  reg [7:0] b7_r;
+  reg [7:0] b8_r;
+  reg [7:0] b9_r;
+  reg [7:0] b10_r;
+  reg [7:0] b11_r;
+  reg [7:0] b12_r;
+  reg [7:0] b13_r;
+  reg [7:0] b14_r;
+  reg [7:0] b15_r;
+  reg [7:0] b16_r;
+  reg [7:0] b17_r;
+  reg [7:0] b18_r;
+  reg [7:0] b19_r;
+  reg [7:0] b20_r;
+  reg [7:0] b21_r;
+  wire [7:0] b1 = (idx == 1) ? in_data : b1_r;
+  wire [7:0] b2 = (idx == 2) ? in_data : b2_r;
+  wire [7:0] b3 = (idx == 3) ? in_data : b3_r;
+  wire [7:0] b4 = (idx == 4) ? in_data : b4_r;
+  wire [7:0] b5 = (idx == 5) ? in_data : b5_r;
+  wire [7:0] b6 = (idx == 6) ? in_data : b6_r;
+  wire [7:0] b7 = (idx == 7) ? in_data : b7_r;
+  wire [7:0] b8 = (idx == 8) ? in_data : b8_r;
+  wire [7:0] b9 = (idx == 9) ? in_data : b9_r;
+  wire [7:0] b10 = (idx == 10) ? in_data : b10_r;
+  wire [7:0] b11 = (idx == 11) ? in_data : b11_r;
+  wire [7:0] b12 = (idx == 12) ? in_data : b12_r;
+  wire [7:0] b13 = (idx == 13) ? in_data : b13_r;
+  wire [7:0] b14 = (idx == 14) ? in_data : b14_r;
+  wire [7:0] b15 = (idx == 15) ? in_data : b15_r;
+  wire [7:0] b16 = (idx == 16) ? in_data : b16_r;
+  wire [7:0] b17 = (idx == 17) ? in_data : b17_r;
+  wire [7:0] b18 = (idx == 18) ? in_data : b18_r;
+  wire [7:0] b19 = (idx == 19) ? in_data : b19_r;
+  wire [7:0] b20 = (idx == 20) ? in_data : b20_r;
+  wire [7:0] b21 = (idx == 21) ? in_data : b21_r;
+  wire [7:0] b22 = in_data;
+  wire [7:0] b0 = b0_r;
+  wire acc = in_valid && !in_sop && active && (idx == 22);
+  always @(posedge clk) begin
+    if (1'b0) begin end
+    else if (in_valid) begin
+      if (in_sop) begin idx <= 6'd1; active <= (in_data == 8'h58); end
+      else if (active) begin
+        if (idx == 22) begin active <= 1'b0; idx <= 6'd0; end else idx <= idx + 6'd1;
+      end
+    end
+  end
+  always @(posedge clk) begin
+    if (in_valid && in_sop) b0_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 1) b1_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 2) b2_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 3) b3_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 4) b4_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 5) b5_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 6) b6_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 7) b7_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 8) b8_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 9) b9_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 10) b10_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 11) b11_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 12) b12_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 13) b13_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 14) b14_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 15) b15_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 16) b16_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 17) b17_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 18) b18_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 19) b19_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 20) b20_r <= in_data;
+    if (in_valid && !in_sop && active && idx == 21) b21_r <= in_data;
+  end
+  reg v_1;
+  reg [15:0] stock_locate_1;
+  reg [15:0] tracking_num_1;
+  reg [47:0] timestamp_1;
+  reg [63:0] order_ref_1;
+  reg [31:0] cancel_shares_1;
+  always @(posedge clk) begin
+    v_1 <= acc;
+  end
+  always @(posedge clk) begin
+    stock_locate_1 <= {b1, b2};
+    tracking_num_1 <= {b3, b4};
+    timestamp_1 <= {b5, b6, b7, b8, b9, b10};
+    order_ref_1 <= {b11, b12, b13, b14, b15, b16, b17, b18};
+    cancel_shares_1 <= {b19, b20, b21, b22};
+  end
+  assign msg_valid = v_1;
+  assign stock_locate = stock_locate_1;
+  assign tracking_num = tracking_num_1;
+  assign timestamp = timestamp_1;
+  assign order_ref = order_ref_1;
+  assign cancel_shares = cancel_shares_1;
+endmodule

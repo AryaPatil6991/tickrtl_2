@@ -1,0 +1,57 @@
+Design a streaming decoder for an ITCH-inspired Order Executed message. The layout is a simplified,
+documented model inspired by order-book feeds and is not claimed to be protocol compliant.
+
+Module name: itch_exec_dec
+
+Ports:
+  - input  clk, rst_n
+  - input        in_valid          // in_data carries a byte this cycle
+  - input        in_sop            // this byte is the first byte of a message (only with in_valid)
+  - input  [7:0] in_data           // one message byte per cycle
+  - output       msg_valid         // the fields below are valid
+  - output [15:0] stock_locate     // header bytes 1-2, big-endian
+  - output [15:0] tracking_num     // header bytes 3-4, big-endian
+  - output [47:0] timestamp        // header bytes 5-10, big-endian
+  - output [63:0] order_ref     // message bytes 11-18, big-endian
+  - output [31:0] exec_shares   // message bytes 19-22, big-endian
+  - output [63:0] match_num     // message bytes 23-30, big-endian
+
+Functional specification:
+  - Message framing:
+  - A message starts when in_valid = 1 and in_sop = 1. That byte is message byte 0 (the type byte).
+  - The remaining bytes of the message arrive on the next consecutive cycles with in_valid = 1 and
+    in_sop = 0 (no gaps inside a message). Idle cycles (in_valid = 0) may occur between messages;
+    in_data is arbitrary on idle cycles and must be ignored.
+  - A new message may start on the cycle right after the last byte of the previous message.
+  - Bytes with in_valid = 1 and in_sop = 0 that arrive when no message is in progress (for example
+    right after reset, or in the middle of a message that is not of interest) are ignored.
+  - Not tested: in_sop = 1 in the middle of a message; in_sop = 1 with in_valid = 0.
+  - Only messages whose type byte (byte 0) is the ASCII character 'E' (0x45) are of interest.
+    Such a message always has exactly 31 bytes. Messages of any other type, of any length of at least 11
+    bytes, must be ignored completely (no pulse), including messages of the other order-book types.
+  - Layout of a 'E' message, all multi-byte fields big-endian (most significant byte first):
+      byte 0       message type (ASCII character)
+      bytes 1-2    stock_locate (big-endian)
+      bytes 3-4    tracking_num (big-endian)
+      bytes 5-10   timestamp, 48 bits (big-endian)
+      bytes 11-18  order_ref
+      bytes 19-22  exec_shares
+      bytes 23-30  match_num
+  - On the last byte (byte 30) of a 'E' message, msg_valid pulses and all output fields carry the
+    values of that message.
+
+Timing contract:
+  - Inputs are sampled at the rising edge of clk. The "accept edge" of a byte is the
+    rising edge at which the design samples it.
+  - Latency L counts rising edges, with the accept edge as edge 1. L = 1 means the output
+    comes from a register and is visible right after the accept edge, L = 2 means one more
+    register stage, and so on. The latency must be exact. Earlier or later is wrong.
+  - Triggering event: the last byte of the message, sampled at its accept edge.
+  - Latency L = 1: msg_valid is high, and all fields are correct, immediately after the accept edge of the last message byte (one register stage).
+  - msg_valid is a single-cycle pulse, exactly one pulse per matching message.
+  - Initiation interval II = 1: a message may start on the cycle right after the last byte of
+    the previous one, and each matching message must produce its own pulse at the same latency.
+  - Reset (rst_n = 0, synchronous): msg_valid is 0 and any partially received message is
+    discarded; later bytes of that message (in_sop = 0) are ignored. Results still in the
+    pipeline when reset is sampled are dropped. No input is accepted while rst_n = 0.
+  - Output fields only need to be correct in the cycle where msg_valid = 1.

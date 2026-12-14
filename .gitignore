@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+venv*/
+.venv/
+# never commit secrets
+.env
+*.key
+*token*
+# large generated artifacts live on Hugging Face / Kaggle
+data/
+*.safetensors
+*.tgz
+*.tar.gz
+*.zst
+full_out/
+pilot_out/

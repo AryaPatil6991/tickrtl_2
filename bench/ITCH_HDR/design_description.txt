@@ -1,0 +1,52 @@
+Design a streaming header decoder for an ITCH-inspired market data message. The
+11-byte common header is modelled on the ITCH 5.0 message header layout. This is
+a simplified, documented subset and is not claimed to be protocol compliant.
+
+Module name: itch_hdr_dec
+
+Ports:
+  - input  clk, rst_n
+  - input        in_valid          // in_data carries a byte this cycle
+  - input        in_sop            // this byte is the first byte of a message (only with in_valid)
+  - input  [7:0] in_data           // one message byte per cycle
+  - output       hdr_valid         // header fields below are valid
+  - output [7:0]  msg_type         // header byte 0
+  - output [15:0] stock_locate     // header bytes 1-2, big-endian
+  - output [15:0] tracking_num     // header bytes 3-4, big-endian
+  - output [47:0] timestamp        // header bytes 5-10, big-endian
+
+Functional specification:
+  - A message starts when in_valid = 1 and in_sop = 1. That byte is header byte 0.
+  - The following 10 header bytes arrive on the next 10 consecutive cycles with
+    in_valid = 1 and in_sop = 0 (no gaps inside the header).
+  - Header layout, all multi-byte fields big-endian (most significant byte first):
+      byte 0       msg_type
+      bytes 1-2    stock_locate
+      bytes 3-4    tracking_num
+      bytes 5-10   timestamp (48 bits)
+  - After the header, a message may carry any number of payload bytes
+    (in_valid = 1, in_sop = 0), possibly zero. Payload bytes are ignored.
+  - Bytes with in_valid = 1 and in_sop = 0 that arrive when no header is in
+    progress (for example right after reset) are ignored.
+  - Idle cycles (in_valid = 0) may occur between messages, but not inside a header.
+    in_data may carry arbitrary values on idle cycles and must be ignored.
+  - A new message may start (in_sop = 1) on the cycle right after the last byte
+    of the previous message, including a message that has no payload.
+
+Timing contract:
+  - Inputs are sampled at the rising edge of clk. The "accept edge" of a byte is the
+    rising edge at which the design samples it.
+  - Latency L counts rising edges, with the accept edge as edge 1. L = 0 means
+    combinational, L = 1 means the output comes from a register and is visible
+    right after the accept edge, L = 2 means one more register stage, and so on.
+    The latency must be exact. Earlier or later is wrong.
+  - Triggering event: the last header byte (header byte 10), sampled at its accept edge.
+  - Latency L = 1: hdr_valid is high, and all four header fields are correct,
+    immediately after the accept edge of header byte 10 (one register stage).
+  - hdr_valid is a single-cycle pulse, exactly one pulse per message.
+  - Initiation interval II = 1: back-to-back messages must each produce their own
+    pulse at L = 1.
+  - Reset (rst_n = 0, synchronous): hdr_valid is 0 and any partially received
+    header is discarded. No input is accepted while rst_n = 0.
+  - Header fields only need to be correct in the cycle where hdr_valid = 1.
+  - Not tested: in_sop = 1 in the middle of a header; in_sop = 1 with in_valid = 0.

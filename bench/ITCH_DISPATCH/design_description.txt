@@ -1,0 +1,61 @@
+Design a streaming message dispatcher for an ITCH-inspired market data feed. The message layouts
+are simplified models inspired by order-book feeds and are not claimed to be protocol compliant.
+
+Module name: itch_dispatch
+
+Ports:
+  - input  clk, rst_n
+  - input        in_valid        // in_data carries a byte this cycle
+  - input        in_sop          // this byte is the first byte of a message (only with in_valid)
+  - input  [7:0] in_data         // one message byte per cycle
+  - output       msg_valid       // the fields below are valid
+  - output [7:0]  msg_type       // message byte 0
+  - output [63:0] order_ref      // order reference (see below)
+  - output [31:0] shares         // share count (see below)
+  - output [31:0] price          // price (see below)
+
+Functional specification:
+  - Message framing:
+  - A message starts when in_valid = 1 and in_sop = 1. That byte is message byte 0 (the type byte).
+  - The remaining bytes of the message arrive on the next consecutive cycles with in_valid = 1 and
+    in_sop = 0 (no gaps inside a message). Idle cycles (in_valid = 0) may occur between messages;
+    in_data is arbitrary on idle cycles and must be ignored.
+  - A new message may start on the cycle right after the last byte of the previous message.
+  - Bytes with in_valid = 1 and in_sop = 0 that arrive when no message is in progress (for example
+    right after reset, or in the middle of a message that is not of interest) are ignored.
+  - Not tested: in_sop = 1 in the middle of a message; in_sop = 1 with in_valid = 0.
+  - Message types and exact lengths in bytes (byte 0 is the type character, all multi-byte fields are
+    big-endian, most significant byte first):
+      'A' (0x41) Add:      11 header bytes, order_ref bytes 11-18, side byte 19, shares bytes 20-23,
+                           stock bytes 24-31, price bytes 32-35       (36 bytes)
+      'X' (0x58) Cancel:   11 header bytes, order_ref bytes 11-18, cancelled shares bytes 19-22  (23 bytes)
+      'D' (0x44) Delete:   11 header bytes, order_ref bytes 11-18                                (19 bytes)
+      'U' (0x55) Replace:  11 header bytes, original order_ref bytes 11-18, new order_ref bytes 19-26,
+                           shares bytes 27-30, price bytes 31-34                                 (35 bytes)
+      'E' (0x45) Executed: 11 header bytes, order_ref bytes 11-18, executed shares bytes 19-22,
+                           match number bytes 23-30                                              (31 bytes)
+    The 11 header bytes are: type (byte 0), stock_locate (bytes 1-2), tracking_num (bytes 3-4),
+    timestamp (bytes 5-10).
+  - A message of one of these five types always has exactly the length given above. Messages of any other
+    type character have an arbitrary length of at least 11 bytes and must be ignored completely (no pulse).
+  - For each of the five types, on the last byte of the message, the outputs are:
+      msg_type  = byte 0
+      order_ref = order_ref (for 'U': the original order_ref, bytes 11-18)
+      shares    = 'A': shares; 'X': cancelled shares; 'E': executed shares; 'U': shares; 'D': 0
+      price     = 'A': price; 'U': price; all other types: 0
+
+Timing contract:
+  - Inputs are sampled at the rising edge of clk. The "accept edge" of a byte is the
+    rising edge at which the design samples it.
+  - Latency L counts rising edges, with the accept edge as edge 1. L = 1 means the output
+    comes from a register and is visible right after the accept edge, L = 2 means one more
+    register stage, and so on. The latency must be exact. Earlier or later is wrong.
+  - Triggering event: the last byte of the message, sampled at its accept edge.
+  - Latency L = 2: msg_valid is high, and all fields are correct, after rising edge number 2, counting the accept edge of the last message byte as edge 1 (two register stages in total).
+  - msg_valid is a single-cycle pulse, exactly one pulse per matching message.
+  - Initiation interval II = 1: a message may start on the cycle right after the last byte of
+    the previous one, and each matching message must produce its own pulse at the same latency.
+  - Reset (rst_n = 0, synchronous): msg_valid is 0 and any partially received message is
+    discarded; later bytes of that message (in_sop = 0) are ignored. Results still in the
+    pipeline when reset is sampled are dropped. No input is accepted while rst_n = 0.
+  - Output fields only need to be correct in the cycle where msg_valid = 1.

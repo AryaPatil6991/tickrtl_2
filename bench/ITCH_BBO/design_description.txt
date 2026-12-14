@@ -1,0 +1,34 @@
+Design a best-bid-and-offer (BBO) tracker for a stream of buy and sell order events. The
+event format is a simplified, documented model inspired by order-book feeds and is not
+claimed to be protocol compliant.
+
+Module name: itch_bbo
+
+Ports:
+  - input  clk, rst_n
+  - input         ev_valid       // an order event is presented this cycle
+  - input         ev_is_buy      // 1 = buy order, 0 = sell order
+  - input  [31:0] ev_price       // unsigned price
+  - output        bbo_valid      // the four outputs below are valid
+  - output        bid_vld        // at least one buy event has been seen since reset
+  - output [31:0] bid_px         // best (highest) buy price, 0 while bid_vld = 0
+  - output        ask_vld        // at least one sell event has been seen since reset
+  - output [31:0] ask_px         // best (lowest) sell price, 0 while ask_vld = 0
+
+Functional specification:
+  - Every accepted event (ev_valid = 1) is an order that is added to the book. Orders are never removed.
+  - The best bid is the highest price among all accepted buy events since reset; the best ask is the
+    lowest price among all accepted sell events since reset. Equal prices change nothing.
+  - After each accepted event, bid_vld, bid_px, ask_vld and ask_px describe the book including that event.
+  - A buy event does not change the ask side and a sell event does not change the bid side.
+  - Cycles with ev_valid = 0 do not change the book.
+
+Timing contract:
+  - Inputs are sampled at the rising edge of clk (the accept edge, edge 1).
+  - Latency L = 1: bbo_valid is high, and the four outputs are correct, immediately after the accept edge
+    (one register stage). The latency must be exact. Earlier or later is wrong.
+  - bbo_valid is high for exactly one cycle per accepted event; events may arrive on consecutive cycles
+    (II = 1), giving consecutive valid cycles.
+  - Reset (rst_n = 0, synchronous): bbo_valid is 0 and the book is emptied (both sides invalid, prices 0).
+    No input is accepted while rst_n = 0.
+  - The outputs only need to be correct in the cycle where bbo_valid = 1.
